@@ -1,6 +1,22 @@
+<img src="Resources/AppIcon/AppIcon-1024.png" width="108" height="108" alt="Update Workbench icon">
+
 # Update Workbench
 
 Update Workbench is a native macOS app that finds and installs updates for your apps and command-line tools. It covers Homebrew, the Mac App Store (through `mas`), Sparkle feeds, Electron apps and GitHub releases, and runs safety checks before every install. Nothing installs until you choose Update.
+
+![The Updates screen, listing the updates that are waiting](docs/screenshots/updates-dark.png)
+
+## What it does
+
+- **One list for every update.** Homebrew, the Mac App Store, Sparkle, Electron apps and GitHub releases show up together, each with a badge for its source.
+- **Checks before it installs.** Signatures, checksums, Gatekeeper, version and Mac compatibility are checked before a direct install. If an update is signed by a different developer team, it stops and shows you both.
+- **No leftover copies.** The new version is swapped in and verified, then the old one is deleted. If anything fails, the old one is put back.
+- **Release notes first.** Read what's new before you update.
+- **Your rules.** Skip a version, snooze or ignore an app, and hold back betas for every app or just one.
+- **Background checks.** Check daily or weekly from the menu bar, with optional notifications. Nothing installs by itself.
+- **History.** Every update attempt is listed with its result.
+
+[Features in detail](#features-in-detail) has the full list. The [changelog](CHANGELOG.md) has what changed in each version.
 
 ## Install
 
@@ -24,81 +40,6 @@ Requires macOS 14 or newer on Apple silicon. Check the download against `SHA256S
 
 **App Store updates (optional):** install the free `mas` tool with **Homebrew → Install mas…** (or `brew install mas` in Terminal) and stay signed in to the App Store app. When mas needs your Mac password to install an App Store update, click **Finish in Terminal** and type the password there. Update Workbench never sees it. You can also click **Open App Store Updates** and update in the App Store app.
 
-## Build from source
-
-Requires Xcode command-line tools.
-
-```sh
-./build.sh   # builds dist.noindex/UpdateWorkbench.app (ad-hoc signed)
-./test.sh    # offline test suite (swift test); extra arguments go to swift test, e.g. --filter VersionOrderTests
-./make-release.sh   # DMG, ZIP, SHA256SUMS and the signed appcast.xml in release/
-```
-
-Releases are signed with an Ed25519 release key kept in the developer's login Keychain (`xcrun swift tools/release-key.swift generate | public-key | sign FILE`). Only its public half is in the repository (`Resources/release-public-key.txt`); `build.sh` writes it into Info.plist as `SUPublicEDKey`, together with the feed address `SUFeedURL`. A build made with a different key can't update copies made with this one.
-
-The version and build number are set once, at the top of `build.sh`. GitHub Actions runs `./test.sh` and `./build.sh` on every push to `main` and on pull requests.
-
-Builds go to `dist.noindex/`. Spotlight skips folders whose names end in `.noindex`, so development builds, test fixtures and release staging never appear in Spotlight or Launchpad next to the copy in Applications.
-
-## New in 0.5.4
-
-- If a check can't read the App Store's Updates list (for example after a macOS update changes it), Updates shows a warning instead of quietly reporting no App Store updates.
-
-## New in 0.5.3
-
-- App Store updates come from the App Store's own Updates list as well as mas, so they show up right away, including iPhone and iPad apps that run on your Mac.
-
-## New in 0.5.2
-
-- A Support tab in Settings links to Ko-fi, GitHub Sponsors, and the GitHub repository.
-
-## New in 0.5.1
-
-- Developer ID signing and Apple notarization for direct downloads and Homebrew installs.
-
-## New in 0.5.0
-
-- **Updates itself.** Update Workbench checks for its own new versions with every check and from **Update Workbench → Check for Updates…**. **Update and Relaunch** installs the new version and restarts the app. Each release is signed with the developer's release key, and a download without that signature is never installed.
-- **Install with Homebrew.** `brew install --cask kasakir-ai/tap/update-workbench`. When Homebrew installed it, Update Workbench updates itself through Homebrew.
-- **A softer look.** Pastel colors throughout, in light and dark mode: the update summary, source and status badges, app tiles, the sidebar, cards and sheets.
-- **Right-click an app** in any list to update, skip, snooze, ignore, open or show it in Finder.
-- **Fixes.** Approving a new developer signature or accepting a license agreement right after an update now retries the install (it used to do nothing while the follow-up check ran). The History badge counts only apps whose last update failed, so it clears after a successful retry. Relaunching no longer quits the app if the new copy can't be opened.
-
-## New in 0.4.1
-
-- **Betas move on to the final release.** If you run a beta such as `1.0-beta.1`, the finished `1.0` is now offered. Before, it wasn't.
-- **No more fake updates.** The same version written two ways (`2.0` and `2.0.0`) is no longer shown as an update.
-- **Clearer GitHub limit message.** GitHub allows 60 checks an hour without an account. When that's reached, the app now says so and tells you when it resets.
-- **Test copies stay out of Spotlight.** Development builds, test apps and half-finished updates are kept in folders Spotlight skips, so only the app in Applications shows up.
-
-## New in 0.4.0
-
-- **Signer changes you can review.** If an update is signed by a different developer team, Update Workbench stops and shows both teams with their certificate details. You can approve the new team for that one app after confirming; approvals are listed with dates in Settings → Trust and can be revoked. Code signing and Gatekeeper still have to pass.
-- **DMG installs.** Disk images are attached read-only and hidden from Finder, license agreements are shown before mounting, exactly one matching app is copied out with the full set of checks, and the image is always detached.
-- **History.** Every update attempt is logged in the History section with its result.
-- **No leftover copies.** Installs swap the new version in, verify it, then delete the old one (or put it back if anything fails). Nothing is left in `/Applications`.
-- **App Store with mas.** Install mas from the Homebrew menu, see App Store updates with the rest, and update them (with a Terminal hand-off when mas needs your password).
-- **Menu bar and scheduled checks.** Check daily or weekly in the background, with optional notifications. The menu bar icon shows the update count and a quick list. Nothing installs automatically.
-- **Release notes.** "What's new" is shown in the detail pane and before each update, sanitized and rendered as plain native text.
-- **Rules.** Skip a version, ignore an app, or hold back betas globally or per app, all managed in Settings → Rules.
-- **Fixes.** An app updated while Update Workbench was open no longer stays in the update list (versions are read fresh from disk), and a launch hang in an early 0.4.0 build is fixed.
-
-## Interface (0.3.0)
-
-- **Dark by default** with color accents. Settings → Appearance offers Dark (default), Light or System.
-- **Simple main flow:** the Updates hero card says how many updates are waiting, with **Check for Updates** / **Update All** buttons. Each row that can be installed here has its own **Update** button. Every install still asks first.
-- **Color-coded badges** for each source (Homebrew, Formula, App Store, Sparkle, GitHub, Electron, Vendor, Manual) and status (Update ready, Manual update, Updates itself, Snoozed, Version skipped, Ignored, Update failed, Up to date). Badges always include an icon and text, so color is never the only signal.
-- **Detail pane in cards:** versions with the main action first, then update source, suggestions, details, app security, a collapsed *Custom update source* section, and a **Manage** card with red destructive actions behind confirmations. A **Later** menu groups skip, snooze and ignore.
-- **Guided empty, loading and error states**, a status footer in the sidebar, sidebar count badges, tooltips, VoiceOver labels and a collapsible activity console.
-- **Keyboard shortcuts:** ⌘R check, ⇧⌘U update all, ⇧⌘E export, ⌘1–⌘7 switch sections, ⌥⌘L show or hide the console, ⌘, Settings.
-- On-screen paths under your home folder are shown with `~`.
-
-## App icon
-
-![App icon](Resources/AppIcon/AppIcon-1024.png)
-
-An original icon drawn in code by `Resources/AppIcon/make-icon.swift`. `./build.sh` turns it into `AppIcon.icns`.
-
 ## Screenshots
 
 Rendered with fictional apps and the built-in snapshot harness. They show no real inventory or personal data.
@@ -119,16 +60,17 @@ Rendered with fictional apps and the built-in snapshot harness. They show no rea
 | **Update Workbench updates itself** | **Settings → Updates** |
 | ![Self-update banner](docs/screenshots/self-update-light.png) | ![Update Workbench update settings](docs/screenshots/settings-updates-light.png) |
 
-To render every screen yourself in dark and light (fake data, no scanning, nothing installed, real settings untouched):
+## Interface
 
-```sh
-./build.sh
-dist.noindex/UpdateWorkbench.app/Contents/MacOS/UpdateWorkbench --render-snapshots /tmp/updateworkbench-snapshots
-```
+- **Dark by default** with color accents. Settings → Appearance offers Dark (default), Light or System.
+- **Simple main flow:** the Updates hero card says how many updates are waiting, with **Check for Updates** / **Update All** buttons. Each row that can be installed here has its own **Update** button. Every install still asks first.
+- **Color-coded badges** for each source (Homebrew, Formula, App Store, Sparkle, GitHub, Electron, Vendor, Manual) and status (Update ready, Manual update, Updates itself, Snoozed, Version skipped, Ignored, Update failed, Up to date). Badges always include an icon and text, so color is never the only signal.
+- **Detail pane in cards:** versions with the main action first, then update source, suggestions, details, app security, a collapsed *Custom update source* section, and a **Manage** card with red destructive actions behind confirmations. A **Later** menu groups skip, snooze and ignore.
+- **Guided empty, loading and error states**, a status footer in the sidebar, sidebar count badges, tooltips, VoiceOver labels and a collapsible activity console.
+- **Keyboard shortcuts:** ⌘R check, ⇧⌘U update all, ⇧⌘E export, ⌘1–⌘7 switch sections, ⌥⌘L show or hide the console, ⌘, Settings.
+- On-screen paths under your home folder are shown with `~`.
 
-Running the app from `dist.noindex/` registers that copy with Launch Services again. Run `./build.sh` afterwards, or `/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u dist.noindex/UpdateWorkbench.app`, so it doesn't appear next to the installed app.
-
-## Available features
+## Features in detail
 
 - Inventory `/Applications`, `~/Applications`, and additional folders configured in Settings.
 - Check installed Homebrew casks and formulae, optional `mas` App Store CLI, HTTPS Sparkle appcasts, Electron apps that declare an electron-updater feed, and public GitHub repositories you select.
@@ -157,20 +99,6 @@ Choose **Homebrew → Refresh Catalog** before checking for the newest Homebrew 
 
 Supports complete DMG/ZIP app payloads from public HTTPS appcasts, selected GitHub releases and declared Electron feeds. Downloads use HTTPS-only redirects and size limits. If the feed publishes a SHA-512 (Electron), it must match. If the installed app declares a Sparkle Ed25519 public key, its archive signature must verify before extraction. Apps without a Developer ID team (ad-hoc signed) can only be replaced this way: the archive must verify against the installed app's key and the new app must carry the same key; otherwise they are refused. The app also checks bundle ID, installed signing team, code signatures, Gatekeeper approval, version, and OS/CPU compatibility. Running apps must be closed first. The new app is staged in a private folder on the same volume (never beside the app), swapped in and verified; the previous version is deleted only after that succeeds and is put back if anything fails, so no copies are left behind. The scanner skips hidden and `*-backup-*` app bundles. A different signing team stops the install and asks you to review and approve that team for the app; Gatekeeper and code signing must still pass. DMGs are checked for encryption and license agreements, attached read-only with `-nobrowse -noautoopen`, must contain exactly one app with the expected bundle ID, are copied out with `ditto`, and are always detached. When a release offers both, the DMG is preferred over the ZIP. ZIPs may contain symbolic links, such as the `Versions/Current` framework links every Electron app ships, as long as each link is relative and stays inside its `.app` bundle. The ZIP directory is checked before anything is written: absolute or escaping link targets, entries below a link, path traversal, duplicates, encrypted entries and special files are rejected, and after extraction every link must resolve inside the bundle and hard links are refused. DMGs permit only bundle-internal links. Unsigned or unapproved different-team updates, encrypted disk images, protected destinations, PKG installers, deltas and unsupported payloads fail closed. Many GitHub-distributed Electron apps are unsigned or ad-hoc signed and will therefore fail closed by design.
 
-## Validation status
-
-No real application upgrades, installs, adoptions, reinstalls, uninstalls, unpins or Trash moves were executed during development. Offline tests (`./test.sh`) exercise discovery, serialization, process output handling, command deadlines, custom Homebrew destinations, appcast selection, archive signature validation, GitHub release selection, security report formatting, and the 0.2.0 additions: Electron config/metadata parsing and payload selection, SHA-512 verification, GitHub repository discovery, cask JSON parsing and matching, vendor updater detection, Homebrew action arguments and token rejection, Trash-move validation with a fake Trash, permission states, notification de-duplication and text, self-update feed parsing, proxy validation/dictionaries/challenge handling, and a Keychain round trip under a throwaway test service name.
-
-0.3.0 interface checks: every screen (Updates hero, list and detail; Applications; Packages; Suggestions; Ignored; no-results, first-run, scanning and up-to-date states; console with a failed update; Permissions; all four Settings tabs) was rendered offscreen in dark and light with fake data and reviewed. That review found and fixed a layout bug where wrapped hero text inflated the window's minimum height to about 960–1300 pt, plus truncated buttons, duplicate actions, low-contrast light-mode badges and misleading status labels. The 0.3.0 bundle launched (window opened at its 1040×680 minimum) and was quit. Confirmation dialogs, menus and hover states can't be captured offscreen and were checked in code only. Capturing the live window with `screencapture` was refused because Screen Recording isn't granted, and no system settings were changed. Prominent buttons look grey in the offscreen renders because those windows are never key; they use the accent color in the running app.
-
-0.4.0 checks: the new screens (History, signer approval sheet, update sheet with release notes, license sheet, Settings → General, Rules and Trust, and the menu bar panel) were rendered in dark and light and reviewed. The menu bar status item itself can't be rendered offscreen; its panel can. DMG installs were tested with fixture disk images built by `hdiutil`, and the published Invoke Community Edition 1.8.5 DMG was installed end to end into a temporary copy only (see `docs/validation.md`). The final build was installed in `/Applications` on the development Mac, stayed idle at about 0% CPU, and a read-only check of 267 apps and packages listed no stale updates and no hidden or backup copies. `mas outdated --json` was run read-only; no App Store update was installed.
-
-A read-only smoke run on the development Mac found 80 apps (2 Electron feeds, 21 vendor-managed), checked both Electron feeds live (one real newer release with a native arm64 ZIP was identified, not installed), and produced Homebrew cask suggestions for 19 apps. The 0.2.0 bundle launched and was quit; GUI navigation of the new screens was not exercised by automation. GUI launch, navigation and a read-only scan of 267 apps and packages were verified for 0.1.0; see `docs/validation.md`.
-
-Not end-to-end validated: actual vendor downloads and installs (Sparkle, GitHub, Electron), Homebrew installation/adoption/reinstall/uninstall/unpin, App Store installation, Trash moves of real apps, notification delivery, authenticated proxies, a self-update from the published feed (the first one will be 0.5.0 → 0.5.1), login registration and rollback under real failure conditions. Permission states other than write access and admin membership are heuristics.
-
-0.5.0 checks: the redesigned screens and the new self-update banner and Settings → Updates tab were rendered in dark and light and reviewed. A self-update was installed end to end with the real `codesign` checks into a temporary copy: a 0.5.0 build was replaced by a re-signed 0.5.1 build from a ZIP signed with the release key, and the same ZIP with altered bytes was refused. Unit tests cover signed, unsigned, wrong-key, swapped-key and key-less archives and a Developer ID app offered a team-less update.
-
 ## Known limitations
 
 - Squirrel.Mac Electron apps keep their update feed inside app code, so they are only labelled and opened; update.electronjs.org and vendor-specific endpoints are not probed.
@@ -185,6 +113,47 @@ Not end-to-end validated: actual vendor downloads and installs (Sparkle, GitHub,
 Opening an unsupported app exposes its own updater. Custom feeds, suggestions and explicit Homebrew adoption cover some apps without a detected route. See `CHANGELOG.md` for changes and `docs/validation.md` for build and test records.
 
 Primary implementation references: [Homebrew manpage](https://docs.brew.sh/Manpage), [electron-builder publish configuration](https://www.electron.build/publish), [Apple UserNotifications](https://developer.apple.com/documentation/usernotifications), [Apple Keychain Services](https://developer.apple.com/documentation/security/keychain-services), [mas CLI](https://github.com/mas-cli/mas/blob/main/README.md), [Sparkle update publishing](https://sparkle-project.org/documentation/publishing/), [GitHub Releases API](https://docs.github.com/en/rest/releases/releases).
+
+## Build from source
+
+Requires Xcode command-line tools.
+
+```sh
+./build.sh   # builds dist.noindex/UpdateWorkbench.app (ad-hoc signed)
+./test.sh    # offline test suite (swift test); extra arguments go to swift test, e.g. --filter VersionOrderTests
+./make-release.sh   # DMG, ZIP, SHA256SUMS and the signed appcast.xml in release/
+```
+
+Releases are signed with an Ed25519 release key kept in the developer's login Keychain (`xcrun swift tools/release-key.swift generate | public-key | sign FILE`). Only its public half is in the repository (`Resources/release-public-key.txt`); `build.sh` writes it into Info.plist as `SUPublicEDKey`, together with the feed address `SUFeedURL`. A build made with a different key can't update copies made with this one.
+
+The version and build number are set once, at the top of `build.sh`. GitHub Actions runs `./test.sh` and `./build.sh` on every push to `main` and on pull requests.
+
+Builds go to `dist.noindex/`. Spotlight skips folders whose names end in `.noindex`, so development builds, test fixtures and release staging never appear in Spotlight or Launchpad next to the copy in Applications.
+
+The app icon is drawn in code by `Resources/AppIcon/make-icon.swift`. `./build.sh` turns it into `AppIcon.icns`.
+
+To render every screen yourself in dark and light (fake data, no scanning, nothing installed, real settings untouched):
+
+```sh
+./build.sh
+dist.noindex/UpdateWorkbench.app/Contents/MacOS/UpdateWorkbench --render-snapshots /tmp/updateworkbench-snapshots
+```
+
+Running the app from `dist.noindex/` registers that copy with Launch Services again. Run `./build.sh` afterwards, or `/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u dist.noindex/UpdateWorkbench.app`, so it doesn't appear next to the installed app.
+
+## Validation status
+
+No real application upgrades, installs, adoptions, reinstalls, uninstalls, unpins or Trash moves were executed during development. Offline tests (`./test.sh`) exercise discovery, serialization, process output handling, command deadlines, custom Homebrew destinations, appcast selection, archive signature validation, GitHub release selection, security report formatting, and the 0.2.0 additions: Electron config/metadata parsing and payload selection, SHA-512 verification, GitHub repository discovery, cask JSON parsing and matching, vendor updater detection, Homebrew action arguments and token rejection, Trash-move validation with a fake Trash, permission states, notification de-duplication and text, self-update feed parsing, proxy validation/dictionaries/challenge handling, and a Keychain round trip under a throwaway test service name.
+
+0.3.0 interface checks: every screen (Updates hero, list and detail; Applications; Packages; Suggestions; Ignored; no-results, first-run, scanning and up-to-date states; console with a failed update; Permissions; all four Settings tabs) was rendered offscreen in dark and light with fake data and reviewed. That review found and fixed a layout bug where wrapped hero text inflated the window's minimum height to about 960–1300 pt, plus truncated buttons, duplicate actions, low-contrast light-mode badges and misleading status labels. The 0.3.0 bundle launched (window opened at its 1040×680 minimum) and was quit. Confirmation dialogs, menus and hover states can't be captured offscreen and were checked in code only. Capturing the live window with `screencapture` was refused because Screen Recording isn't granted, and no system settings were changed. Prominent buttons look grey in the offscreen renders because those windows are never key; they use the accent color in the running app.
+
+0.4.0 checks: the new screens (History, signer approval sheet, update sheet with release notes, license sheet, Settings → General, Rules and Trust, and the menu bar panel) were rendered in dark and light and reviewed. The menu bar status item itself can't be rendered offscreen; its panel can. DMG installs were tested with fixture disk images built by `hdiutil`, and the published Invoke Community Edition 1.8.5 DMG was installed end to end into a temporary copy only (see `docs/validation.md`). The final build was installed in `/Applications` on the development Mac, stayed idle at about 0% CPU, and a read-only check of 267 apps and packages listed no stale updates and no hidden or backup copies. `mas outdated --json` was run read-only; no App Store update was installed.
+
+A read-only smoke run on the development Mac found 80 apps (2 Electron feeds, 21 vendor-managed), checked both Electron feeds live (one real newer release with a native arm64 ZIP was identified, not installed), and produced Homebrew cask suggestions for 19 apps. The 0.2.0 bundle launched and was quit; GUI navigation of the new screens was not exercised by automation. GUI launch, navigation and a read-only scan of 267 apps and packages were verified for 0.1.0; see `docs/validation.md`.
+
+Not end-to-end validated: actual vendor downloads and installs (Sparkle, GitHub, Electron), Homebrew installation/adoption/reinstall/uninstall/unpin, App Store installation, Trash moves of real apps, notification delivery, authenticated proxies, a self-update from the published feed (the first one will be 0.5.0 → 0.5.1), login registration and rollback under real failure conditions. Permission states other than write access and admin membership are heuristics.
+
+0.5.0 checks: the redesigned screens and the new self-update banner and Settings → Updates tab were rendered in dark and light and reviewed. A self-update was installed end to end with the real `codesign` checks into a temporary copy: a 0.5.0 build was replaced by a re-signed 0.5.1 build from a ZIP signed with the release key, and the same ZIP with altered bytes was refused. Unit tests cover signed, unsigned, wrong-key, swapped-key and key-less archives and a Developer ID app offered a team-less update.
 
 ## Support
 
